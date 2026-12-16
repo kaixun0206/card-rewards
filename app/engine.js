@@ -111,8 +111,9 @@
     return '';
   }
 
-  // 被排除時，只有「明確點名該店家」的專案規則可以突破
+  // 被排除時，只有「明確點名該店家」的專案規則，或自訂卡片使用者親自填寫的類別加碼，可以突破
   function explicitlyNames(rule, ctx) {
+    if (rule.bypassExclude) return true;
     var m = rule.match || {};
     return !!(ctx.merchant && m.merchants && m.merchants.indexOf(ctx.merchant.id) >= 0);
   }
@@ -243,7 +244,7 @@
       var rate = Number(r.rate);
       if (!r.category || r.rate === '' || !(rate >= 0)) return;
       rules.push({
-        id: 'c' + i, label: r.note || '自訂回饋', match: { categories: [String(r.category)], payments: pays },
+        id: 'c' + i, label: r.note || '自訂回饋', match: { categories: [String(r.category)], payments: pays }, bypassExclude: true,
         rate: rate, raw: rate + '%', condition: r.note || '', cap: r.cap || ''
       });
     });

@@ -50,7 +50,7 @@ node scripts/test-engine.mjs
 - 國外交易預設扣除 1.5% 國外交易服務費，可在 `benefits.json` 的 `foreignFee` 調整。境外收單的網站與訂閱（如 ChatGPT、Netflix、Agoda）在 `merchants.json` 標有 `"fx": true`，同樣會扣手續費。規則設 `"noForeignFee": true` 時免扣（例如熊本熊卡綁 PayPay）。
 - 四大超商與全聯、大全聯列在 `lists.non_general`，各卡用 `exclude` 排除；只有在 `match.merchants` 明確點名該店家的規則才能突破。
 - 特店收單限制寫在 `merchants.json`：`acceptedCards`、`acceptedPayments`、`blockedBanks`。不能刷的卡會排在最後並標示原因。
-- `benefits.json` 除了你的 9 張卡，另收錄 5 張常見熱門卡（`"defaultInWallet": false`），初次開啟時不會放進卡包，可在「新增卡片」加入。
+- `benefits.json` 內建 14 張台灣常見信用卡，初次開啟預設載入部分常用卡，其餘可在「新增卡片」自由加入。
 - 標示「待核對」（`"check": true`）的規則，是來源不一致或資料不完整的項目。
 - 帶有 `validTo` 的規則過期後，引擎會自動停用，不需要手動刪除。
 - 通路名單不完整（例如 UniCard 百大特店、CUBE 集精選的部分通路），沒收錄的店家會落在「一般消費」。

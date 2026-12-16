@@ -183,7 +183,25 @@ expect('RC-20 設定值為 toString 時不讀到原型', r[0].rate, 1);
 /* ---- 新舊格式相容 ---- */
 const legacy = JSON.parse(fs.readFileSync(new URL('../app/data/benefits.json', import.meta.url)));
 expect('相容：新格式資料標示 schema 2', [data.schema, mer.schema], [2, 2]);
-expect('相容：舊版 App 讀的 data/benefits.json 沒有新格式欄位', JSON.stringify(legacy).match(/"(foreign|exclude|anyOf|schema|defaultInWallet)"/), null);
+expect('相容：舊版 App 讀的 data/benefits.json 沒有新格式欄位', JSON.stringify(legacy).match(/"(foreign|exclude|anyOf|schema|defaultInWallet|bypassExclude|noForeignFee)"/), null);
+
+/* ---- 二次複審 RR-01～RR-03 ---- */
+const San = require('../app/sanitize.js');
+const sb = San.benefits(data), sm = San.merchants(mer);
+const sb2 = San.benefits(JSON.parse(JSON.stringify(sb))), sm2 = San.merchants(JSON.parse(JSON.stringify(sm)));
+expect('RR-01 清洗後保留 schema', [sb.schema, sm.schema], [2, 2]);
+expect('RR-01 清洗結果再清洗一次仍相同（冪等）', [JSON.stringify(sb2) === JSON.stringify(sb), JSON.stringify(sm2) === JSON.stringify(sm)], [true, true]);
+let threw = false; try { San.benefits(Object.assign({}, data, { schema: 1 })); } catch (e) { threw = true; }
+expect('RR-01 格式版本不符時拒收', threw, true);
+const cvs = Engine.buildCustomCard({ id: 'z', name: 'z', baseRate: 1, rules: [{ category: 'convenience', rate: 5 }] });
+expect('RR-02 自訂卡填了超商加碼，7-11 拿到 5%', Engine.rank([cvs], ctxFor('seven'), {}, data.lists, TODAY)[0].rate, 5);
+expect('RR-02 自訂卡在全聯仍排除為 0%', Engine.rank([cvs], ctxFor('pxmart'), {}, data.lists, TODAY)[0].rate, 0);
+expect('RR-02 匯入的自訂卡經清洗後仍保留超商加碼', Engine.rank(San.custom([cvs]), ctxFor('seven'), {}, data.lists, TODAY)[0].rate, 5);
+const evil = JSON.parse(JSON.stringify(data)); evil.cards.find(c => c.id === 'ctbc_cht').rules.find(r => !r.base).bypassExclude = true;
+expect('RR-02 內建或遠端資料不能用 bypassExclude', San.benefits(evil).cards.find(c => c.id === 'ctbc_cht').rules.every(r => r.bypassExclude === false), true);
+expect('RR-03 舊格式與新格式卡片清單相同', legacy.cards.map(c => c.id).sort(), data.cards.map(c => c.id).sort());
+const readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+expect('RR-03 README 不寫出哪幾張是使用者持有的卡', /你的\s*9\s*張卡|9 張個人/.test(readme), false);
 
 /* ---- 資料完整性 ---- */
 const ids = new Set(mer.merchants.map(m => m.id));
