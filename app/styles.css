@@ -48,6 +48,15 @@ textarea{min-height:140px;font-family:ui-monospace,monospace;font-size:13px}
 .badge{font-size:12px;padding:2px 9px;border-radius:999px;background:rgba(127,127,127,.18)}
 .rcard.best .badge{background:rgba(255,255,255,.22)}
 .badge.warn{background:var(--warn-bg);color:var(--warn-text)}
+.rcard.best.light-bg{color:#1a1a1a}
+.rcard.best.light-bg .badge{background:rgba(0,0,0,.12)}
+.rcard.na{opacity:.6}
+.rcard .na-tag{display:inline-block;margin-top:6px;font-size:14px;font-weight:700;color:var(--warn-text);background:var(--warn-bg);padding:2px 10px;border-radius:999px}
+.paybar{display:flex;align-items:center;gap:8px;margin:4px 0 8px;font-size:14px;color:var(--muted)}
+.paybar select{flex:1}
+.mlist .row-between{padding:8px 0;border-bottom:1px solid var(--line);gap:8px}
+.mlist select{max-width:45%}
+.paychecks{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:6px 0}
 .crown{display:inline-block;background:#ffd23f;color:#5a4300;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;margin-left:6px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
 .row-between{display:flex;justify-content:space-between;align-items:center;gap:10px}

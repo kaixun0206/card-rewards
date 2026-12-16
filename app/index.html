@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
 <meta name="color-scheme" content="light dark">
+<!-- 若更改 config.js 的 DATA_BASE_URL 網域，記得同步修改下面 connect-src -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://kaixun0206.github.io; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <title>信用卡刷卡回饋權益</title>
@@ -23,10 +25,10 @@
     </div>
     <div id="suggest" class="suggest" hidden></div>
     <div id="chips" class="chips"></div>
+    <label class="paybar">付款方式<select id="f-pay"></select></label>
     <details id="adv" class="adv">
       <summary>進階篩選</summary>
       <div class="grid">
-        <label>付款方式<select id="f-pay"></select></label>
         <label>消費地區<select id="f-region"></select></label>
         <label>通路<select id="f-channel"></select></label>
       </div>
@@ -53,6 +55,11 @@
         <button id="export" class="btn">匯出</button>
         <button id="import" class="btn">匯入</button>
       </div>
+    </div>
+    <div class="panel">
+      <strong>已記住的自訂店家分類</strong>
+      <p class="muted">搜尋不到的店家，你指定過的類別都在這裡，可以修改或刪除。</p>
+      <div id="mmap" class="mlist"></div>
     </div>
     <div class="panel muted" id="assump"></div>
   </section>
