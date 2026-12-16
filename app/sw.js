@@ -1,6 +1,6 @@
 // 簡單的離線快取：一律 network-first，沒網路時才用快取（避免舊版程式卡住）
 const CACHE = 'cc-shell-v2';
-const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'engine.js', 'config.js', 'data/benefits.json', 'data/merchants.json'];
+const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'engine.js', 'config.js', 'data/v2/benefits.json', 'data/v2/merchants.json'];
 // 允許寫入快取的來源：自己的網域，以及權益資料的發布網域
 const ALLOWED = [self.location.origin, 'https://kaixun0206.github.io'];
 

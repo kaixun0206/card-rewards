@@ -7,8 +7,9 @@
 | 路徑 | 用途 |
 |---|---|
 | `app/` | 網頁版 App（Capacitor 會把它包成 APK，也能直接當 PWA 開） |
-| `app/data/benefits.json` | 各卡權益規則。**每月只需要更新這個檔案** |
-| `app/data/merchants.json` | 店家與類別對照表 |
+| `app/data/v2/benefits.json` | 各卡權益規則（格式版本 2）。**每月只需要更新這個檔案** |
+| `app/data/v2/merchants.json` | 店家與類別對照表 |
+| `app/data/benefits.json`、`merchants.json` | 舊格式，只留給舊版 APK 讀取，不再更新 |
 | `app/engine.js` | 回饋計算引擎（瀏覽器與 Node 共用） |
 | `scripts/test-engine.mjs` | 引擎自測：`npm test` |
 | `scripts/watch-sources.mjs` | 每月偵測各卡來源頁面是否變動 |
@@ -30,7 +31,9 @@ node scripts/test-engine.mjs
 5. 依下方「設定 APK 簽章金鑰」設定好 4 個 Secrets。
 6. 到 Actions 手動執行「打包 Android APK」，完成後到 repo 的 Releases 頁，用手機下載 `card-rewards.apk` 安裝（要允許「安裝未知來源應用程式」）。
 
-之後 App 開啟時會自動下載最新的 `benefits.json`，不必重裝 APK。
+之後 App 開啟時會自動下載最新的 `data/v2/benefits.json`，不必重裝 APK。
+
+資料格式改變時（新增引擎看不懂的欄位），要換新的資料夾（例如 `v3`）並把 `schema` 加 1，避免舊版 App 讀到新格式而算錯。
 
 ## 每月 1 號流程
 

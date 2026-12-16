@@ -3,8 +3,8 @@ import { createRequire } from 'module';
 import fs from 'fs';
 const require = createRequire(import.meta.url);
 const Engine = require('../app/engine.js');
-const data = JSON.parse(fs.readFileSync(new URL('../app/data/benefits.json', import.meta.url)));
-const mer = JSON.parse(fs.readFileSync(new URL('../app/data/merchants.json', import.meta.url)));
+const data = JSON.parse(fs.readFileSync(new URL('../app/data/v2/benefits.json', import.meta.url)));
+const mer = JSON.parse(fs.readFileSync(new URL('../app/data/v2/merchants.json', import.meta.url)));
 const byId = Object.fromEntries(mer.merchants.map(m => [m.id, m]));
 const online = new Set(mer.onlineCategories);
 // 預設卡包：只含 defaultInWallet 不為 false 的 9 張卡
@@ -117,6 +117,10 @@ expect('RC-03 日本 PayPay：熊本熊 3.5% 且免手續費', [of(r, 'kumamon')
 const cc = Engine.buildCustomCard({ id: 'x', name: '測試', baseRate: 1, payments: ['linepay'], rules: [{ category: 'dining', rate: 5 }] });
 r = top('starbucks', { payment: 'linepay' }, {}, [cc]);
 expect('RC-03 自訂卡勾選 LINE Pay：加碼有效', r[0].rate, 5);
+r = Engine.rank([cc], ctxFor('seven'), {}, data.lists, TODAY);
+expect('自訂卡預設超商不列一般消費', r[0].rate, 0);
+const cc2 = Engine.buildCustomCard({ id: 'y', name: 'y', baseRate: 1, excludeNonGeneral: false });
+expect('自訂卡取消排除時超商 1%', Engine.rank([cc2], ctxFor('seven'), {}, data.lists, TODAY)[0].rate, 1);
 r = top('starbucks', { payment: 'card' }, {}, [cc]);
 expect('RC-03 自訂卡未勾實體刷卡：只剩一般 1%', r[0].rate, 1);
 
@@ -175,6 +179,11 @@ expect('RC-13 merchants.json 有版本號', typeof mer.version, 'string');
 const tricky = { id: 't', name: 't', bank: 't', settings: [], rules: [{ id: 'b', base: true, rate: { key: 'k', values: { 'default': 1 } } }] };
 r = top('general', {}, { t: { k: 'toString' } }, [tricky]);
 expect('RC-20 設定值為 toString 時不讀到原型', r[0].rate, 1);
+
+/* ---- 新舊格式相容 ---- */
+const legacy = JSON.parse(fs.readFileSync(new URL('../app/data/benefits.json', import.meta.url)));
+expect('相容：新格式資料標示 schema 2', [data.schema, mer.schema], [2, 2]);
+expect('相容：舊版 App 讀的 data/benefits.json 沒有新格式欄位', JSON.stringify(legacy).match(/"(foreign|exclude|anyOf|schema|defaultInWallet)"/), null);
 
 /* ---- 資料完整性 ---- */
 const ids = new Set(mer.merchants.map(m => m.id));

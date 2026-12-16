@@ -19,6 +19,8 @@
   var CHANNELS = [['auto', '自動判斷'], ['offline', '實體店面'], ['online', '線上／App']];
   var SHORTCUTS = ['pxmart', 'seven', 'family', 'shopee', 'momo', 'costco', 'cpc', 'starbucks', 'skm', 'jp_store'];
   var DEFAULT_COLOR = '#6c5ce7';
+  // 資料格式版本：格式改變時換新資料夾，舊版 App 仍讀 data/ 下的舊格式，不會被新欄位算錯
+  var SCHEMA = 2, SCHEMA_DIR = 'v2', DATA_DIR = 'data/' + SCHEMA_DIR;
   var BAD_KEYS = ['__proto__', 'constructor', 'prototype'];
 
   /* ---------- 資料驗證與清洗 ---------- */
@@ -48,7 +50,7 @@
 
   // 權益資料（內建或遠端）：限制型別，數值一律轉為有限數字，色碼與網址做白名單檢查
   function sanitizeBenefits(b) {
-    if (!isObj(b) || !Array.isArray(b.cards)) throw new Error('權益資料格式不正確');
+    if (!isObj(b) || !Array.isArray(b.cards) || b.schema !== SCHEMA) throw new Error('權益資料格式不正確');
     var out = {
       version: str(b.version, 40), updatedAt: str(b.updatedAt, 20), confirmedMonth: str(b.confirmedMonth, 7),
       disclaimer: str(b.disclaimer, 1000), assumptions: str(b.assumptions, 1000),
@@ -77,7 +79,7 @@
   }
 
   function sanitizeMerchants(m) {
-    if (!isObj(m) || !Array.isArray(m.merchants) || !isObj(m.categories)) throw new Error('店家資料格式不正確');
+    if (!isObj(m) || !Array.isArray(m.merchants) || !isObj(m.categories) || m.schema !== SCHEMA) throw new Error('店家資料格式不正確');
     var cats = cleanDict(m.categories, function (v) { return typeof v === 'string' ? v.slice(0, 40) : undefined; });
     return {
       version: str(m.version, 40), categories: cats,
@@ -121,7 +123,7 @@
       return E.buildCustomCard({
         id: id, name: str(f.name, 60) || '自訂卡片', bank: str(f.bank, 40), color: safeColor(f.color),
         baseRate: fin(f.baseRate, 0), foreignFee: fin(f.foreignFee, 0),
-        payments: Array.isArray(f.payments) ? f.payments : null,
+        payments: Array.isArray(f.payments) ? f.payments : null, excludeNonGeneral: f.excludeNonGeneral !== false,
         rules: (Array.isArray(f.rules) ? f.rules : []).filter(isObj).map(function (r) {
           return { category: str(r.category, 40), rate: fin(r.rate, ''), note: str(r.note, 100) };
         })
@@ -171,8 +173,8 @@
 
   function loadData() {
     return Promise.all([
-      fetch('data/benefits.json').then(function (r) { return r.json(); }),
-      fetch('data/merchants.json').then(function (r) { return r.json(); })
+      fetch(DATA_DIR + '/benefits.json').then(function (r) { return r.json(); }),
+      fetch(DATA_DIR + '/merchants.json').then(function (r) { return r.json(); })
     ]).then(function (res) {
       var cached = LS.get('cc.remote', null) || {};
       state.benefits = newer(sanitizeBenefits(res[0]), safeOr(sanitizeBenefits, cached.benefits));
@@ -190,15 +192,15 @@
     if (!base || !safeUrl(base)) { if (manual) msg.textContent = '尚未設定更新網址，目前使用 App 內建的權益資料。'; return Promise.resolve(); }
     if (manual) msg.textContent = '檢查中…';
     return Promise.all([
-      fetch(base + '/benefits.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }),
-      fetch(base + '/merchants.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      fetch(base + '/' + SCHEMA_DIR + '/benefits.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }),
+      fetch(base + '/' + SCHEMA_DIR + '/merchants.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); })
     ]).then(function (res) {
       var b = sanitizeBenefits(res[0]), m = sanitizeMerchants(res[1]);
       var nb = E.compareVersion(b.version, state.benefits.version) > 0;
       var nm = E.compareVersion(m.version, state.merchants.version) > 0;
       if (nb || nm) {
         if (nb) state.benefits = b;
-        if (nm) state.merchants = m;
+        if (nm) { state.merchants = m; state.merchantMap = knownCats(state.merchantMap); LS.set('cc.merchantMap', state.merchantMap); }
         LS.set('cc.remote', { benefits: state.benefits, merchants: state.merchants, fetchedAt: Date.now() });
         indexMerchants(); ensureWallet();
         if (manual) msg.textContent = '已更新：權益 ' + state.benefits.version + '，店家表 ' + (state.merchants.version || '—') + '。';
@@ -341,7 +343,7 @@
       var s = E.mergedSettings(c, has(state.settings, c.id) ? state.settings[c.id] : null);
       var body = '';
       (c.settings || []).forEach(function (st) {
-        if (st.visibleIf && st.visibleIf.in.indexOf(s[st.visibleIf.key]) < 0) return;
+        if (st.visibleIf && (!Array.isArray(st.visibleIf.in) || st.visibleIf.in.indexOf(s[st.visibleIf.key]) < 0)) return;
         if (st.type === 'select') {
           body += '<label>' + esc(st.label) + '<select data-card="' + esc(c.id) + '" data-key="' + esc(st.key) + '">' +
             (st.options || []).map(function (o) { return '<option value="' + esc(o.v) + '"' + (s[st.key] === o.v ? ' selected' : '') + '>' + esc(o.l) + '</option>'; }).join('') +
@@ -389,7 +391,7 @@
 
   /* ---------- 自訂卡片（新增／編輯） ---------- */
   function blankForm() {
-    return { editId: null, name: '', bank: '', color: DEFAULT_COLOR, baseRate: 1, foreignFee: 1.5, payments: ['card', 'mobile'], rules: [{ category: 'dining', rate: '', note: '' }] };
+    return { editId: null, name: '', bank: '', color: DEFAULT_COLOR, baseRate: 1, foreignFee: 1.5, payments: ['card', 'mobile'], excludeNonGeneral: true, rules: [{ category: 'dining', rate: '', note: '' }] };
   }
 
   // 從畫面讀回目前填寫的內容，避免重繪時遺失
@@ -397,6 +399,7 @@
     var f = state.customForm;
     f.name = $('#c-name').value; f.bank = $('#c-bank').value; f.color = $('#c-color').value;
     f.baseRate = $('#c-base').value; f.foreignFee = $('#c-fee').value;
+    f.excludeNonGeneral = $('#c-excl').checked;
     f.payments = Array.prototype.map.call(document.querySelectorAll('.c-pay:checked'), function (x) { return x.value; });
     f.rules = Array.prototype.map.call(document.querySelectorAll('.rulerow'), function (row) {
       return { category: row.querySelector('.r-cat').value, rate: row.querySelector('.r-rate').value, note: row.querySelector('.r-note').value };
@@ -420,6 +423,7 @@
       '<label>代表色<input type="color" id="c-color" value="' + safeColor(f.color) + '" style="height:42px;padding:2px"></label>' +
       '<label>一般消費回饋 %<input type="number" id="c-base" step="0.1" min="0" value="' + esc(f.baseRate) + '"></label>' +
       '<label>國外交易手續費 %（沒有就填 0）<input type="number" id="c-fee" step="0.1" min="0" value="' + esc(f.foreignFee) + '"></label>' +
+      '<label class="paychecks"><input type="checkbox" id="c-excl"' + (f.excludeNonGeneral !== false ? ' checked' : '') + '>超商、全聯不列一般消費（多數銀行如此）</label>' +
       '<p class="muted" style="margin-bottom:0">加碼回饋適用的付款方式：</p><div class="paychecks">' + pays + '</div>' +
       '<p class="muted" style="margin-bottom:0">各類別的加碼回饋：</p>' + rows +
       '<div class="btns"><button class="btn" id="c-addrow">＋ 再加一列</button></div>' +
@@ -433,7 +437,7 @@
     if (!f.payments.length) { alert('請至少勾選一種付款方式'); return; }
     var card = E.buildCustomCard({
       id: f.editId || 'custom_' + Date.now(), name: name.slice(0, 60), bank: f.bank.trim().slice(0, 40), color: safeColor(f.color),
-      baseRate: f.baseRate, foreignFee: f.foreignFee, payments: f.payments,
+      baseRate: f.baseRate, foreignFee: f.foreignFee, payments: f.payments, excludeNonGeneral: f.excludeNonGeneral,
       rules: f.rules.filter(function (r) { return r.rate !== ''; }).map(function (r) { return { category: r.category, rate: r.rate, note: r.note.trim().slice(0, 100) }; })
     });
     if (f.editId) state.custom = state.custom.map(function (c) { return c.id === f.editId ? card : c; });
@@ -446,7 +450,7 @@
     var c = state.custom.filter(function (x) { return x.id === id; })[0];
     if (!c) return;
     var f = c.form;
-    state.customForm = { editId: c.id, name: f.name, bank: f.bank, color: f.color, baseRate: f.baseRate, foreignFee: f.foreignFee,
+    state.customForm = { editId: c.id, excludeNonGeneral: f.excludeNonGeneral !== false, name: f.name, bank: f.bank, color: f.color, baseRate: f.baseRate, foreignFee: f.foreignFee,
       payments: f.payments.slice(), rules: f.rules.length ? f.rules.map(function (r) { return Object.assign({}, r); }) : [{ category: 'dining', rate: '', note: '' }] };
     openCustom();
   }

@@ -250,7 +250,8 @@
     return {
       id: form.id, name: form.name, bank: form.bank || '自訂', color: /^#[0-9a-fA-F]{6}$/.test(form.color || '') ? form.color : '#6c5ce7',
       foreignFee: num(form.foreignFee, 0), settings: [], rules: rules, custom: true,
-      form: { name: form.name, bank: form.bank || '', color: form.color, baseRate: baseRate, foreignFee: num(form.foreignFee, 0), payments: pays,
+      exclude: form.excludeNonGeneral === false ? null : { lists: ['non_general'], note: '自訂卡片設定：超商與全聯不列一般消費。' },
+      form: { excludeNonGeneral: form.excludeNonGeneral !== false, name: form.name, bank: form.bank || '', color: form.color, baseRate: baseRate, foreignFee: num(form.foreignFee, 0), payments: pays,
               rules: (form.rules || []).map(function (r) { return { category: String(r.category || ''), rate: r.rate, note: r.note || '' }; }) }
     };
   }
