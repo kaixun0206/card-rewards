@@ -2,3 +2,7 @@ node_modules/
 android/
 watch-report.md
 .claude/
+
+# 簽章金鑰一律不進版控
+*.keystore
+*.jks
