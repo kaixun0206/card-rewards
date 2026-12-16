@@ -1,0 +1,40 @@
+name: 每月 1 號權益變動偵測
+
+on:
+  schedule:
+    - cron: '0 1 1 * *'   # 每月 1 號 UTC 01:00 = 台灣時間 09:00
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 抓取官方與參考頁面並比對上月快照
+        id: watch
+        run: node scripts/watch-sources.mjs
+
+      - name: 儲存新快照
+        run: |
+          git config user.name "card-rewards-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add snapshots
+          git diff --cached --quiet || git commit -m "更新權益頁面快照 $(date -u +%Y-%m)"
+          git push || true
+
+      - name: 開 Issue 通知（同時 @ 你，GitHub 會寄 Email）
+        if: steps.watch.outputs.report == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create \
+            --title "$(date -u +%Y-%m) 權益確認：有 ${{ steps.watch.outputs.count }} 項需要檢查" \
+            --body-file watch-report.md

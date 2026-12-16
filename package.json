@@ -1,0 +1,20 @@
+{
+  "name": "card-rewards",
+  "version": "1.0.0",
+  "private": true,
+  "description": "信用卡刷卡回饋權益：搜尋店家，自動列出刷哪張卡回饋最高",
+  "scripts": {
+    "serve": "node scripts/serve.mjs",
+    "test": "node scripts/test-engine.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "watch": "node scripts/watch-sources.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/cli": "^7.0.0",
+    "@capacitor/core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5"
+  }
+}

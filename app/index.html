@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<title>信用卡刷卡回饋權益</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <h1>信用卡刷卡回饋權益</h1>
+</header>
+<div id="banner"></div>
+
+<main>
+  <section id="tab-search" class="tab active">
+    <div class="searchbox">
+      <input id="q" type="search" placeholder="搜尋店家、百貨、電商，例如：全聯、蝦皮、日本" autocomplete="off" enterkeyhint="search">
+    </div>
+    <div id="suggest" class="suggest" hidden></div>
+    <div id="chips" class="chips"></div>
+    <details id="adv" class="adv">
+      <summary>進階篩選</summary>
+      <div class="grid">
+        <label>付款方式<select id="f-pay"></select></label>
+        <label>消費地區<select id="f-region"></select></label>
+        <label>通路<select id="f-channel"></select></label>
+      </div>
+    </details>
+    <div id="result"></div>
+  </section>
+
+  <section id="tab-cards" class="tab">
+    <div class="row-between"><h2>我的卡包</h2><button id="add-card" class="btn primary">＋ 新增卡片</button></div>
+    <div id="wallet"></div>
+  </section>
+
+  <section id="tab-settings" class="tab">
+    <h2>資料與備份</h2>
+    <div id="data-info" class="panel"></div>
+    <div class="panel">
+      <div class="row-between"><strong>檢查權益更新</strong><button id="check-update" class="btn">立即檢查</button></div>
+      <p id="update-msg" class="muted"></p>
+    </div>
+    <div class="panel">
+      <strong>匯出／匯入</strong>
+      <p class="muted">換手機或重新安裝時使用。匯出內容包含卡包、各卡設定、自訂卡片與你指定過的店家分類。</p>
+      <div class="btns">
+        <button id="export" class="btn">匯出</button>
+        <button id="import" class="btn">匯入</button>
+      </div>
+    </div>
+    <div class="panel muted" id="assump"></div>
+  </section>
+</main>
+
+<nav class="bottom">
+  <button data-tab="search" class="on"><span>🔍</span>搜尋</button>
+  <button data-tab="cards"><span>💳</span>卡包</button>
+  <button data-tab="settings"><span>⚙️</span>設定</button>
+</nav>
+
+<div id="modal" class="modal" hidden><div class="sheet" id="sheet"></div></div>
+
+<script src="config.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

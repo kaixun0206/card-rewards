@@ -1,0 +1,282 @@
+{
+  "version": "2026-12-16.1",
+  "updatedAt": "2026-12-16",
+  "confirmedMonth": "2026-12",
+  "disclaimer": "本資料整理自銀行官網與第三方比較網站，僅供參考，實際回饋以銀行公告與帳單為準。標示「待核對」的項目來源不一或資料不完整。",
+  "assumptions": "回饋一律換算為約當現金 %：LINE POINTS、玉山 e point、小樹點、mo幣、Hami Point 皆暫以 1 點 = 1 元計算。國外消費預設已扣除 1.5% 國外交易服務費（可在卡片資料中調整 foreignFee）。",
+  "lists": {
+    "u100": ["momo","shopee","taobao","coupang","skm","sogo","gardencity","tp101","mitsui","bigcity","globalmall","fe","hanshin","breeze","eslite","showtime","watsons","cosmed","xingyi","tlw","hola","uniqlo","ubereats","foodpanda","cpc","fpcc","taxi55688","tra","thsr","uber","china_airlines","eva","jal","tigerair","peach","scoot","trip","booking","hotels","expedia","kkday","klook","agoda","lion","cola","apple_store","xiaomi","sunfar","vieshow","ambassador"],
+    "cube_dept": ["skm","sogo","fe","gardencity","bigcity","tp101","breeze","eslite","mitsui","globalmall","hanshin","takashimaya","miramar","dreammall","showtime"]
+  },
+  "cards": [
+    {
+      "id": "cube",
+      "name": "國泰 CUBE 卡",
+      "bank": "國泰世華",
+      "color": "#0b6e4f",
+      "foreignFee": 1.5,
+      "settings": [
+        {"key": "level", "label": "CUBE 等級", "type": "select", "default": "1",
+         "options": [
+           {"v": "1", "l": "Level 1（持有正卡）"},
+           {"v": "2", "l": "Level 2（App 繳卡費／自動扣繳）"},
+           {"v": "3", "l": "Level 3（財富管理貴賓）"}
+         ]},
+        {"key": "fixed", "label": "是否已改用「固定回饋」方案", "type": "select", "default": "no",
+         "options": [{"v": "no", "l": "否（每天依通路切換方案）"}, {"v": "yes", "l": "是（鎖定至 2026/12/31）"}]}
+      ],
+      "sources": [
+        "https://www.money101.com.tw/blog/%E5%9C%8B%E6%B3%B0%E4%B8%96%E8%8F%AFcube-2026",
+        "https://money.udn.com/money/story/5613/9200016"
+      ],
+      "rules": [
+        {"id": "base", "base": true, "label": "一般消費", "rate": 0.3, "raw": "0.3% 小樹點", "condition": "未切換到對應方案時的一般消費回饋。"},
+        {"id": "play", "label": "玩數位", "match": {"merchants": ["shopee","momo","pchome","coupang","taobao","netflix","spotify","youtube","disney","apple_media","google_play"], "categories": ["ai"]},
+         "requires": [{"key": "fixed", "in": ["no"]}],
+         "rate": {"key": "level", "values": {"1": 2, "2": 3, "3": 3.3}},
+         "raw": {"key": "level", "values": {"1": "2% 小樹點", "2": "3% 小樹點", "3": "3.3% 小樹點"}},
+         "condition": "刷卡前先在 CUBE App 切換「玩數位」（一天限切一次）。", "validTo": "2026-12-31"},
+        {"id": "enjoy", "label": "樂饗購", "match": {"merchants": ["skm","sogo","fe","gardencity","bigcity","tp101","breeze","eslite","mitsui","globalmall","hanshin","takashimaya","miramar","dreammall","showtime","ubereats","foodpanda","watsons","cosmed","mcd"], "categories": ["dining"], "region": ["tw"]},
+         "requires": [{"key": "fixed", "in": ["no"]}],
+         "rate": {"key": "level", "values": {"1": 2, "2": 3, "3": 3.3}},
+         "raw": {"key": "level", "values": {"1": "2% 小樹點", "2": "3% 小樹點", "3": "3.3% 小樹點"}},
+         "condition": "先在 CUBE App 切換「樂饗購」。百貨內的店中櫃（如 UNIQLO、無印良品）、餐券不適用；百貨內餐廳不適用部分餐飲加碼活動。", "validTo": "2026-12-31"},
+        {"id": "travel", "label": "趣旅行", "match": {"categories": ["airline","hotel","ota","travelagency"], "merchants": ["thsr","uber","grab","taxi55688","irent"]},
+         "requires": [{"key": "fixed", "in": ["no"]}],
+         "rate": {"key": "level", "values": {"1": 2, "2": 3, "3": 3.3}},
+         "raw": {"key": "level", "values": {"1": "2% 小樹點", "2": "3% 小樹點", "3": "3.3% 小樹點"}},
+         "condition": "先在 CUBE App 切換「趣旅行」。", "validTo": "2026-12-31"},
+        {"id": "travel_abroad", "label": "趣旅行（海外實體）", "match": {"region": ["jp","kr","hkmo","us","other"], "channel": ["offline"], "payments": ["card","mobile"]},
+         "requires": [{"key": "fixed", "in": ["no"]}],
+         "rate": {"key": "level", "values": {"1": 2, "2": 3, "3": 3.3}},
+         "raw": {"key": "level", "values": {"1": "2% 小樹點", "2": "3% 小樹點", "3": "3.3% 小樹點"}},
+         "condition": "先在 CUBE App 切換「趣旅行」；海外實體消費適用。", "validTo": "2026-12-31"},
+        {"id": "select", "label": "集精選", "match": {"merchants": ["seven","family","pxmart","carrefour","lopia","cpc","ikea"], "categories": ["ev_parking"], "channel": ["offline"]},
+         "requires": [{"key": "fixed", "in": ["no"]}],
+         "rate": 2, "raw": "2% 小樹點",
+         "condition": "先在 CUBE App 切換「集精選」。全聯限實體門市（不含大全聯）；中油限直營站。Level 2/3 在此方案是否更高，來源不明確。",
+         "check": true, "validTo": "2026-12-31"},
+        {"id": "taisu", "label": "台塑家", "match": {"merchants": ["fpcc","seven","family","hilife"], "channel": ["offline"]},
+         "requires": [{"key": "fixed", "in": ["no"]}],
+         "rate": 2, "raw": "2% 小樹點",
+         "condition": "先切換「台塑家」。加油站限實體卡或 Apple Pay／Google Pay／Samsung Pay；不含電子支付與第三方掃碼。",
+         "validTo": "2026-12-31"},
+        {"id": "allpay", "label": "全支付", "match": {"merchants": ["pxmart","pxbig"], "payments": ["epay"]},
+         "requires": [{"key": "fixed", "in": ["no"]}],
+         "rate": 2, "raw": "2% 小樹點",
+         "condition": "先切換「全支付」方案，並以全支付綁定 CUBE 卡付款。", "validTo": "2026-12-31"},
+        {"id": "fixed_tw", "label": "固定回饋（國內）", "match": {"region": ["tw"]},
+         "requires": [{"key": "fixed", "in": ["yes"]}],
+         "rate": 1.2, "raw": "1.2% 小樹點", "condition": "已改用固定回饋方案（不含保費）。", "validTo": "2026-12-31"},
+        {"id": "fixed_abroad", "label": "固定回饋（海外實體）", "match": {"region": ["jp","kr","hkmo","us","other"], "channel": ["offline"]},
+         "requires": [{"key": "fixed", "in": ["yes"]}],
+         "rate": 2.5, "raw": "2.5% 小樹點", "condition": "已改用固定回饋方案。", "validTo": "2026-12-31"}
+      ]
+    },
+    {
+      "id": "unicard",
+      "name": "玉山 UniCard",
+      "bank": "玉山銀行",
+      "color": "#d9534f",
+      "foreignFee": 1.5,
+      "settings": [
+        {"key": "plan", "label": "UniCard 目前方案", "type": "select", "default": "simple",
+         "options": [{"v": "simple", "l": "簡單選（預設）"}, {"v": "any", "l": "任意選（自選 8 家）"}, {"v": "up", "l": "UP 選（訂閱）"}]},
+        {"key": "picks", "label": "任意選：指定的 8 個通路", "type": "merchants", "list": "u100", "max": 8, "visibleIf": {"key": "plan", "in": ["any"]},
+         "extras": [{"id": "pay_any", "n": "行動支付（LINE Pay、街口等）"}, {"id": "abroad", "n": "國外實體消費"}]}
+      ],
+      "sources": [
+        "https://event.esunbank.com.tw/credit/unicard/index.html",
+        "https://event.esunbank.com.tw/credit/unicard/discount-channel.html"
+      ],
+      "rules": [
+        {"id": "base", "base": true, "label": "一般消費", "rate": 1, "raw": "1% 玉山 e point",
+         "condition": "需帳單 e 化並以玉山臺幣帳戶自動扣繳，否則只有 0.3%。分期、繳稅費等不列一般消費。"},
+        {"id": "base_excl", "base": true, "label": "不列一般消費", "match": {"merchants": ["seven","family","hilife","okmart","pxmart","pxbig"]},
+         "rate": 0, "raw": "無回饋", "condition": "四大超商與全聯不計入一般消費回饋。"},
+        {"id": "u100", "label": "百大指定消費", "match": {"lists": ["u100"]},
+         "requires": [{"key": "plan", "in": ["simple","up"]}],
+         "rate": {"key": "plan", "values": {"simple": 3, "up": 4.5}},
+         "raw": {"key": "plan", "values": {"simple": "1%＋加碼 2% = 3%", "up": "1%＋加碼 3.5% = 4.5%"}},
+         "cap": {"key": "plan", "values": {"simple": "加碼每月上限 1,000 點", "up": "加碼每月上限 5,000 點"}},
+         "condition": "需符合一般消費 1% 的條件（e 化＋自動扣繳）。UP 選需上月刷滿 3 萬且資產達標，或訂閱 149 點。", "validTo": "2026-12-31"},
+        {"id": "u100_any", "label": "任意選指定通路", "match": {"lists": ["u100"]},
+         "requires": [{"picksAny": true}],
+         "rate": 3.5, "raw": "1%＋加碼 2.5% = 3.5%", "cap": "加碼每月上限 1,000 點",
+         "condition": "僅限你在任意選中指定的通路，以每月最後一天的設定為準。", "validTo": "2026-12-31"},
+        {"id": "pay", "label": "行動支付（LINE Pay／街口等）", "match": {"payments": ["linepay","epay"], "region": ["tw"]},
+         "requires": [{"key": "plan", "in": ["simple","up"]}],
+         "rate": {"key": "plan", "values": {"simple": 3, "up": 4.5}},
+         "raw": {"key": "plan", "values": {"simple": "1%＋加碼 2% = 3%", "up": "1%＋加碼 3.5% = 4.5%"}},
+         "cap": {"key": "plan", "values": {"simple": "加碼每月上限 1,000 點", "up": "加碼每月上限 5,000 點"}},
+         "condition": "用第三方支付付款時，歸類為「行動支付」而非原店家。LINE Pay 帳單名稱需含「連加」「LINE PAY」等字樣。", "validTo": "2026-12-31"},
+        {"id": "pay_any", "label": "行動支付（任意選）", "match": {"payments": ["linepay","epay"], "region": ["tw"]},
+         "requires": [{"key": "plan", "in": ["any"]}, {"picksHas": "pay_any"}],
+         "rate": 3.5, "raw": "1%＋加碼 2.5% = 3.5%", "cap": "加碼每月上限 1,000 點",
+         "condition": "你已在任意選中指定「行動支付」。", "validTo": "2026-12-31"},
+        {"id": "abroad", "label": "國外實體（百大）", "match": {"region": ["jp","kr","hkmo","us","other"], "channel": ["offline"], "payments": ["card","mobile"]},
+         "requires": [{"key": "plan", "in": ["simple","up"]}],
+         "rate": {"key": "plan", "values": {"simple": 3, "up": 4.5}},
+         "raw": {"key": "plan", "values": {"simple": "1%＋加碼 2% = 3%", "up": "1%＋加碼 3.5% = 4.5%"}},
+         "cap": {"key": "plan", "values": {"simple": "加碼每月上限 1,000 點", "up": "加碼每月上限 5,000 點"}},
+         "condition": "官網百大名單列有日本、韓國、美國、歐洲等多國實體消費；部分地區（如歐盟）不列一般消費。", "validTo": "2026-12-31", "check": true},
+        {"id": "abroad_any", "label": "國外實體（任意選）", "match": {"region": ["jp","kr","hkmo","us","other"], "channel": ["offline"], "payments": ["card","mobile"]},
+         "requires": [{"key": "plan", "in": ["any"]}, {"picksHas": "abroad"}],
+         "rate": 3.5, "raw": "1%＋加碼 2.5% = 3.5%", "cap": "加碼每月上限 1,000 點",
+         "condition": "你已在任意選中指定「國外實體消費」。", "validTo": "2026-12-31"}
+      ]
+    },
+    {
+      "id": "ubear",
+      "name": "玉山 Ubear 卡",
+      "bank": "玉山銀行",
+      "color": "#8d5524",
+      "foreignFee": 1.5,
+      "settings": [],
+      "sources": [
+        "https://pokem.tw/esun-2026-cards-guide/",
+        "https://vocus.cc/article/689d6b7bfd89780001f0757f"
+      ],
+      "rules": [
+        {"id": "base", "base": true, "label": "一般消費", "rate": 1, "raw": "最高 1% 玉山 e point",
+         "condition": "需帳單 e 化並以玉山帳戶自動扣繳。逐筆無條件捨去，49 元以下的小額消費沒有回饋。", "check": true},
+        {"id": "base_excl", "base": true, "label": "不列一般消費", "match": {"merchants": ["seven","family","hilife","okmart","pxmart","pxbig"]},
+         "rate": 0, "raw": "無回饋", "condition": "超商與全聯通常不列一般消費，請以官網為準。", "check": true},
+        {"id": "online", "label": "網購加碼", "match": {"categories": ["ecommerce"]},
+         "rate": 3, "raw": "1%＋加碼 2% = 3%", "cap": "每期加碼上限 150 元",
+         "condition": "網購加碼的適用平台以官網公告為準。", "check": true},
+        {"id": "subs", "label": "指定數位訂閱", "match": {"merchants": ["netflix","chatgpt","gemini","steam","nintendo","playstation"]},
+         "rate": 10, "raw": "最高 10% 玉山 e point", "cap": "每期上限 100 元", "condition": "僅限指定數位訂閱平台。", "check": true}
+      ]
+    },
+    {
+      "id": "kumamon",
+      "name": "玉山熊本熊卡",
+      "bank": "玉山銀行",
+      "color": "#212121",
+      "foreignFee": 0,
+      "settings": [],
+      "sources": [
+        "https://www.money101.com.tw/blog/%E7%8E%89%E5%B1%B1%E7%86%8A%E6%9C%AC%E7%86%8A%E4%BF%A1%E7%94%A8%E5%8D%A1-pod",
+        "https://pokem.tw/esun-2026-cards-guide/"
+      ],
+      "rules": [
+        {"id": "base", "base": true, "label": "一般消費", "rate": 1, "raw": "約 1%", "condition": "國內與其他海外的一般消費回饋，來源未明確寫出。", "check": true},
+        {"id": "jp", "label": "日本一般消費", "match": {"region": ["jp"]},
+         "rate": 2.5, "raw": "2.5% 現金回饋", "condition": "日本消費，無上限。", "validTo": "2026-12-31", "check": true},
+        {"id": "jp_designated", "label": "日本指定商店（登錄）", "match": {"categories": ["jp_drug"], "region": ["jp"]},
+         "rate": 8.5, "raw": "合計最高 8.5%", "cap": "加碼 6% 每期上限 500 元",
+         "condition": "須先登錄。官網的 8.5% 含免國外交易服務費折算，實際現金回饋約 5%。", "validTo": "2026-12-31", "check": true}
+      ]
+    },
+    {
+      "id": "ctbc_linepay",
+      "name": "中信 LINE Pay 卡",
+      "bank": "中國信託",
+      "color": "#06c755",
+      "foreignFee": 1.5,
+      "settings": [],
+      "sources": [
+        "https://www.money101.com.tw/blog/%E4%B8%AD%E4%BF%A1line-pay%E5%8D%A1-line-points%E5%9B%9E%E9%A5%8B%E6%94%BB%E7%95%A5",
+        "https://www.ctbcbank.com/content/dam/minisite/long/creditcard/LINEPay/index.html"
+      ],
+      "rules": [
+        {"id": "base", "base": true, "label": "一般消費", "rate": 1, "raw": "1% LINE POINTS", "condition": "卡片須已綁定 LINE Pay 帳號。稅款、學費、公共費率等不計。"},
+        {"id": "abroad", "label": "海外實體", "match": {"region": ["jp","kr","hkmo","us","other"], "channel": ["offline"], "payments": ["card"]},
+         "rate": 2.8, "raw": "2.8% LINE POINTS", "condition": "須以實體卡片刷卡／感應，不含第三方支付與海外網購。"},
+        {"id": "abroad_bonus", "label": "海外實體（登錄加碼）", "match": {"region": ["jp","kr","hkmo","us"], "channel": ["offline"], "payments": ["card"]},
+         "rate": 5, "raw": "最高 5% LINE POINTS", "cap": "加碼每歸戶上限 450 點", "condition": "需登錄，名額有限；日本、韓國、港澳、美國等。", "validTo": "2026-12-31", "check": true},
+        {"id": "delivery", "label": "外送指定通路", "match": {"merchants": ["ubereats","foodpanda"]},
+         "rate": 4, "raw": "約 4%～10% LINE POINTS", "maxRate": 10, "condition": "需登錄或輸入優惠碼，回饋依活動而異；此為區間下限。", "check": true},
+        {"id": "dining", "label": "指定餐飲", "match": {"merchants": ["starbucks","sushiro","kfc","mos"]},
+         "rate": 4, "raw": "約 4%～10% LINE POINTS", "maxRate": 10, "condition": "需登錄或指定條件，回饋依活動而異；此為區間下限。", "check": true},
+        {"id": "beauty", "label": "指定藥妝", "match": {"merchants": ["watsons"]},
+         "rate": 5, "raw": "約 5%～7% LINE POINTS", "maxRate": 7, "condition": "需登錄或指定條件；此為區間下限。", "check": true},
+        {"id": "shop", "label": "指定網購", "match": {"merchants": ["taobao","shopee","pchome","coupang","yahoo","books","friday","rakuten","iherb","pinkoi","uniqlo"]},
+         "rate": 2.9, "raw": "約 2.9%～25% LINE POINTS", "maxRate": 25, "condition": "多數需登錄或指定條件，回饋依活動而異；此為區間下限。", "check": true},
+        {"id": "travel", "label": "指定旅遊", "match": {"merchants": ["hotels","agoda","trip","airbnb","klook","kkday","expedia","eztravel","tigerair"]},
+         "rate": 4.5, "raw": "約 4.5%～20% LINE POINTS", "maxRate": 20, "condition": "需登錄或指定條件，回饋依活動而異；此為區間下限。", "check": true},
+        {"id": "life", "label": "指定生活通路", "match": {"merchants": ["dashu","netflix","kkbox","ikea","nitori"]},
+         "rate": 2, "raw": "約 2%～10% LINE POINTS", "maxRate": 10, "condition": "需登錄或指定條件；此為區間下限。", "check": true}
+      ]
+    },
+    {
+      "id": "ctbc_cht",
+      "name": "中信中華電信卡",
+      "bank": "中國信託",
+      "color": "#0072bc",
+      "foreignFee": 1.5,
+      "settings": [],
+      "sources": [
+        "https://pokem.tw/ctbc-cht-cobrand-card-intro/",
+        "https://www.beurlife.com/2020/10/best-credit-card-for-telecom-bill.html"
+      ],
+      "rules": [
+        {"id": "base", "base": true, "label": "一般消費", "rate": 1, "raw": "1% Hami Point", "condition": "國內一般消費，無上限。", "check": true},
+        {"id": "abroad", "label": "海外消費", "match": {"region": ["jp","kr","hkmo","us","other"]},
+         "rate": 2, "raw": "2% Hami Point", "condition": "海外消費無上限。", "check": true},
+        {"id": "bill", "label": "中華電信電信費自動扣繳", "match": {"merchants": ["cht_bill"]},
+         "rate": 2, "raw": "2% Hami Point", "cap": "每月最高 300 點（可繳 15,000 元）", "condition": "需申請自動扣繳電信費；中華電信 VIP 首次扣繳另有限時加碼。", "check": true},
+        {"id": "store", "label": "中華電信門市／神腦", "match": {"merchants": ["cht_store"]},
+         "rate": 3, "raw": "最高 3% Hami Point", "cap": "加碼與限時加碼合計每月 300 點", "condition": "指定通路加碼期間 2026/7/1～12/31。", "validTo": "2026-12-31", "check": true}
+      ]
+    },
+    {
+      "id": "ctbc_cpc",
+      "name": "中信中油卡",
+      "bank": "中國信託",
+      "color": "#e30613",
+      "foreignFee": 1.5,
+      "settings": [],
+      "sources": [
+        "https://www.money101.com.tw/blog/%E4%B8%AD%E4%BF%A1%E4%B8%AD%E6%B2%B9%E8%81%AF%E5%90%8D%E5%8D%A1%E5%8A%A0%E6%B2%B9%E5%9B%9E%E9%A5%8B%E6%94%BB%E7%95%A5",
+        "https://murmurcats.com/ctbc-cpc-co-branded-card-guide-2026/"
+      ],
+      "rules": [
+        {"id": "cpc", "label": "中油直營站加油", "match": {"merchants": ["cpc"]},
+         "rate": 1.8, "raw": "約 1.8%（VIP 點數＋紅利）", "maxRate": 5.8,
+         "condition": "保守估算：中油 VIP 點數約 1%＋中信紅利約 0.8%。用中油Pay「先儲值再加油」搭配週一加值日，最高約 5.8%～6.8%。",
+         "check": true}
+      ]
+    },
+    {
+      "id": "fubon_momo",
+      "name": "富邦 momo 卡",
+      "bank": "台北富邦",
+      "color": "#e6007e",
+      "foreignFee": 1.5,
+      "settings": [],
+      "sources": [
+        "https://www.fubon.com/banking/personal/credit_card/all_card/momo/momo.htm",
+        "https://www.fubon.com/banking/news/creditcard/relate_msg_20260114.htm"
+      ],
+      "rules": [
+        {"id": "base", "base": true, "label": "一般消費（店外）", "rate": 1, "raw": "1% 現金回饋", "condition": "自 2026/4/1 起店外一般消費改為現金回饋，無上限。"},
+        {"id": "momo", "label": "momo 購物網", "match": {"merchants": ["momo"]},
+         "rate": 3, "raw": "3% mo幣", "maxRate": 7, "cap": "每期 2,000 mo幣（2027/1 前）",
+         "condition": "momo 館內指定品牌最高 7%。mo幣以 1 點 = 1 元估算。", "check": true}
+      ]
+    },
+    {
+      "id": "fubon_costco",
+      "name": "富邦好市多卡",
+      "bank": "台北富邦",
+      "color": "#005daa",
+      "foreignFee": 1.5,
+      "settings": [],
+      "sources": [
+        "https://www.fubon.com/banking/event/credit_card/costcoweb/index.html",
+        "https://www.fubon.com/banking/personal/credit_card/all_card/costco/costco.htm"
+      ],
+      "rules": [
+        {"id": "base", "base": true, "label": "一般消費", "rate": 1, "raw": "1% 好多金", "condition": "一般消費回饋，無上限。", "check": true},
+        {"id": "costco_store", "label": "好市多店內", "match": {"merchants": ["costco"], "channel": ["offline"]},
+         "rate": 2, "raw": "2% 好多金", "condition": "好多金可折抵 Costco 會費或店內消費。"},
+        {"id": "costco_online", "label": "好市多線上", "match": {"merchants": ["costco_online"]},
+         "rate": 3, "raw": "3% 好多金", "condition": "官網標示線上 3%，好多金可折抵 Costco 會費或店內消費。"},
+        {"id": "abroad", "label": "海外旅遊精選（登錄）", "match": {"region": ["jp","kr","hkmo","us","other"], "channel": ["offline"], "payments": ["card"]},
+         "rate": 5, "raw": "最高 5% 好多金", "cap": "加碼每月每戶上限 600 元", "condition": "需登錄；活動期間 2026/1/1～12/31。", "validTo": "2026-12-31", "check": true}
+      ]
+    }
+  ]
+}

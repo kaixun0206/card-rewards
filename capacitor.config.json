@@ -1,0 +1,8 @@
+{
+  "appId": "tw.personal.cardrewards",
+  "appName": "刷卡回饋",
+  "webDir": "app",
+  "android": {
+    "allowMixedContent": false
+  }
+}
